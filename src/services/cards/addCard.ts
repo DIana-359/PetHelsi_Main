@@ -1,0 +1,17 @@
+import { apiFetch } from "@/lib/apiFetch.client";
+import { extractErrorMessage } from "@/lib/handleApiError";
+import { CardPayload, ICard } from "@/types/card";
+
+export async function addCard(card: CardPayload): Promise<ICard> {
+  const res = await apiFetch(`/api/cards/add-card`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(card),
+  });
+
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, "Failed to add card"));
+  }
+
+  return (await res.json()) as ICard;
+}

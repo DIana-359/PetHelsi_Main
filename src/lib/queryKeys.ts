@@ -32,4 +32,8 @@ export const queryKeys = {
     scheduleSlots: (vetId: string, date?: string) =>
       ["schedule-slots", vetId, date] as const,
   },
+
+  cards: {
+    all: ["cards"] as const,
+  },
 } as const;
