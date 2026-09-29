@@ -1,7 +1,8 @@
 "use client";
 
-import { Input } from "@heroui/react";
+import { Input, Tooltip } from "@heroui/react";
 import { Control, FieldValues, Path, useController } from "react-hook-form";
+import Icon from "@/components/Icon";
 
 export const formLabelClass =
   "block text-[12px] font-[500] leading-[1.4] text-gray-700 mb-[8px]";
@@ -21,6 +22,7 @@ interface FormInputProps<T extends FieldValues> {
   placeholder?: string;
   type?: string;
   isRequired?: boolean;
+  hint?: string;
 }
 
 export function FormInput<T extends FieldValues>({
@@ -30,14 +32,34 @@ export function FormInput<T extends FieldValues>({
   placeholder,
   type = "text",
   isRequired,
+  hint,
 }: FormInputProps<T>) {
   const { field, fieldState } = useController({ control, name });
 
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={name} className={formLabelClass}>
+        <label htmlFor={name} className={`${formLabelClass} flex items-center gap-[4px]`}>
           {label}
+          {hint && (
+            <Tooltip
+              content={hint}
+              placement="right"
+              classNames={{
+                content:
+                  "max-w-[160px] rounded-[8px] bg-white p-[12px] text-[12px] font-[400] leading-[1.4] text-gray-900 shadow-md",
+              }}>
+              <span className="flex cursor-help items-center">
+                <Icon
+                  sprite="/sprites/sprite-sistem.svg"
+                  id="icon-question_duotone_line"
+                  width="16px"
+                  height="16px"
+                  className="text-gray-500"
+                />
+              </span>
+            </Tooltip>
+          )}
         </label>
       )}
       <Input
