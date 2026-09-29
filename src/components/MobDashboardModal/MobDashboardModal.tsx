@@ -1,9 +1,16 @@
 "use client";
 import { useUIStore } from "@/stores/useUIStore";
 import OwnerNav from "@/components/Dashboard/OwnerNav";
+import VetNav from "@/components/Dashboard/VetNav";
+import { useProfile } from "@/hooks/owners/useProfile";
+import { useDoctorProfile } from "@/hooks/doctors/useDoctorProfile";
 
 export default function MobDashboardModal() {
   const isOpenModalDashboard = useUIStore(s => s.isOpenModalDashboard);
+  const { data: owner } = useProfile();
+  const { data: doctor } = useDoctorProfile();
+
+  const isVet = !owner && !!doctor;
 
   return (
     <div
@@ -12,7 +19,7 @@ export default function MobDashboardModal() {
           ? "translate-x-0"
           : "translate-x-full pointer-events-none"
       }`}>
-      <OwnerNav />
+      {isVet ? <VetNav /> : <OwnerNav />}
     </div>
   );
 }

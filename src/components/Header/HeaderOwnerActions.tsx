@@ -25,7 +25,7 @@ export default function HeaderOwnerActions() {
   const setIsOpenModalDashboard = useUIStore(s => s.setIsOpenModalDashboard);
 
   const handleOpenDashboard = () => {
-    if (!isMobile || isVet) {
+    if (!isMobile) {
       router.push(homePath);
     } else {
       setIsOpenModalDashboard(true);
