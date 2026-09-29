@@ -1,5 +1,6 @@
 import Image from "next/image";
 import clsx from "clsx";
+import { resolveFileUrl } from "@/utils/resolveFileUrl";
 
 interface Props {
   avatar?: string;
@@ -15,6 +16,7 @@ export default function AvatarPet({
   className,
 }: Props) {
   const initial = firstName ? firstName.trim().charAt(0).toUpperCase() : "";
+  const src = resolveFileUrl(avatar);
 
   return (
     <div
@@ -24,9 +26,9 @@ export default function AvatarPet({
       )}
       style={{ width: size, height: size }}
     >
-      {avatar ? (
+      {src ? (
         <Image
-          src={avatar}
+          src={src}
           alt="Pet photo"
           fill
           className="object-cover"

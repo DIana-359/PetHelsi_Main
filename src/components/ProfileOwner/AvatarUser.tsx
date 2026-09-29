@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { resolveFileUrl } from "@/utils/resolveFileUrl";
 
 interface Props {
   avatar?: string | null;
@@ -25,10 +26,12 @@ export default function AvatarUser({
     ? email.trim().charAt(0).toUpperCase()
     : "";
 
-  if (avatar && avatar.startsWith("http") && !avatar.endsWith("/null")) {
+  const src = resolveFileUrl(avatar);
+
+  if (src && !src.endsWith("/null")) {
     return (
       <Image
-        src={avatar}
+        src={src}
         width={size}
         height={size}
         priority
