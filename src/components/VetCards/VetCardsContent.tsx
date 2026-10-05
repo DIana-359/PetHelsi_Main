@@ -7,6 +7,7 @@ import Icon from "@/components/Icon";
 import { Pulse } from "@/components/Pulse";
 import { GlobalMessage } from "@/components/MyPet/GlobalMessage";
 import CardsEmpty from "@/components/VetCards/CardsEmpty";
+import CardsLoadError from "@/components/VetCards/CardsLoadError";
 import CardItem from "@/components/VetCards/CardItem";
 import PrimaryCardModal from "@/components/VetCards/PrimaryCardModal";
 import { useGetCards } from "@/hooks/cards/useGetCards";
@@ -15,7 +16,7 @@ import { ICard } from "@/types/card";
 
 export default function VetCardsContent() {
   const router = useRouter();
-  const { data: cards, isLoading } = useGetCards();
+  const { data: cards, isLoading, isError, refetch } = useGetCards();
   const { mutate: updateCard, isPending } = useUpdateCard();
 
   const [pendingPrimary, setPendingPrimary] = useState<ICard | null>(null);
@@ -44,6 +45,16 @@ export default function VetCardsContent() {
     return (
       <div className="flex items-center justify-center py-10">
         <Pulse />
+      </div>
+    );
+  }
+
+  // Without this branch a failed request falls through to the empty state,
+  // telling the vet their cards are gone when they are only unreachable.
+  if (isError) {
+    return (
+      <div className="flex h-full flex-col py-[8px] md:py-0">
+        <CardsLoadError onRetry={() => refetch()} />
       </div>
     );
   }

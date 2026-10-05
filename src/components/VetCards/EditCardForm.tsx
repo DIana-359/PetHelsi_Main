@@ -9,6 +9,7 @@ import Icon from "@/components/Icon";
 import { Pulse } from "@/components/Pulse";
 import { GlobalMessage } from "@/components/MyPet/GlobalMessage";
 import CardForm from "@/components/VetCards/CardForm";
+import CardsLoadError from "@/components/VetCards/CardsLoadError";
 import DeleteCardModal from "@/components/VetCards/DeleteCardModal";
 import { useGetCards } from "@/hooks/cards/useGetCards";
 import { useUpdateCard } from "@/hooks/cards/useUpdateCard";
@@ -24,7 +25,7 @@ export default function EditCardForm({ id }: EditCardFormProps) {
   const router = useRouter();
 
   // The backend has no GET by id for cards, so the record comes from the list.
-  const { data: cards, isLoading } = useGetCards();
+  const { data: cards, isLoading, isError, refetch } = useGetCards();
   const card = cards?.find((item) => String(item.id) === id);
 
   const { mutateAsync: updateCard, isPending: isUpdating } = useUpdateCard();
@@ -87,6 +88,17 @@ export default function EditCardForm({ id }: EditCardFormProps) {
     return (
       <div className="flex items-center justify-center py-10">
         <Pulse />
+      </div>
+    );
+  }
+
+  // A failed list request must not read as "this card does not exist" — the
+  // record comes from the list, so both states collapse into `!card` otherwise.
+  if (isError) {
+    return (
+      <div className="flex h-full flex-col py-[8px] md:py-0">
+        <GoBack />
+        <CardsLoadError onRetry={() => refetch()} />
       </div>
     );
   }
