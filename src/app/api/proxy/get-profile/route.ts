@@ -1,10 +1,16 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { authCookieOptions } from "@/lib/cookieOptions";
+import { getServerToken } from "@/lib/getServerToken";
 
 export async function GET() {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get("auth-token")?.value;
+
+  // getServerToken, not the cookie: the proxy delivers a token it just
+  // refreshed on the x-auth-token header, and the cookie only arrives with
+  // the next request. The refresh below still covers the other case, where
+  // the token is present but the backend rejects it.
+  const accessToken = await getServerToken();
   const refreshToken = cookieStore.get("refresh-token")?.value;
 
   if (!accessToken) {

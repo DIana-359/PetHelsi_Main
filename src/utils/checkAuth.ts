@@ -1,9 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { getServerToken } from "@/lib/getServerToken";
 
 export async function checkAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("auth-token")?.value;
-  return Boolean(token);
+  return Boolean(await getServerToken());
 }
