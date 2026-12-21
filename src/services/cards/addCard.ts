@@ -13,5 +13,9 @@ export async function addCard(card: CardPayload): Promise<ICard> {
     throw new Error(await extractErrorMessage(res, "Failed to add card"));
   }
 
+  // A bodyless 201/204 must not read as a failure — the card was created, and
+  // reporting an error here invites the user to submit a duplicate.
+  if (res.status === 204) return card as ICard;
+
   return (await res.json()) as ICard;
 }

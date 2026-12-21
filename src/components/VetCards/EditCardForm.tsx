@@ -25,7 +25,7 @@ export default function EditCardForm({ id }: EditCardFormProps) {
   const router = useRouter();
 
   // The backend has no GET by id for cards, so the record comes from the list.
-  const { data: cards, isLoading, isError, refetch } = useGetCards();
+  const { data: cards, isLoading, isFetching, isError, refetch } = useGetCards();
   const card = cards?.find((item) => String(item.id) === id);
 
   const { mutateAsync: updateCard, isPending: isUpdating } = useUpdateCard();
@@ -84,7 +84,10 @@ export default function EditCardForm({ id }: EditCardFormProps) {
     });
   };
 
-  if (isLoading) {
+  // isLoading only covers a cold cache. With a stale list already cached the
+  // card can be missing while a refetch is still in flight, which flashed
+  // "Картку не знайдено" before the real record arrived.
+  if (isLoading || (!card && isFetching)) {
     return (
       <div className="flex items-center justify-center py-10">
         <Pulse />

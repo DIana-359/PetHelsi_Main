@@ -33,6 +33,7 @@ export default function ProfileEditForm() {
     useUpdateOwnerAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const hasPickedAvatarRef = useRef(false);
   const [image, setImage] = useState<string | null>(data?.avatar || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const openModal = useModalStore((s) => s.open);
@@ -61,7 +62,10 @@ export default function ProfileEditForm() {
         birthday: data.birthday ?? "",
         city: data.city ?? "",
       });
-      setImage(data.avatar ?? "");
+      // Saving the profile refreshes `data` and re-runs this effect. Without
+      // the guard it replaced a freshly picked photo with the old server
+      // avatar while the upload was still in flight.
+      if (!hasPickedAvatarRef.current) setImage(data.avatar ?? "");
     }
   }, [data, reset]);
 
@@ -79,6 +83,7 @@ export default function ProfileEditForm() {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     objectUrlRef.current = URL.createObjectURL(file);
 
+    hasPickedAvatarRef.current = true;
     setAvatarFile(file);
     setImage(objectUrlRef.current);
   };
@@ -108,6 +113,7 @@ export default function ProfileEditForm() {
       if (avatarFile) {
         try {
           await uploadAvatar(avatarFile);
+          hasPickedAvatarRef.current = false;
           setAvatarFile(null);
         } catch {
           openModal(

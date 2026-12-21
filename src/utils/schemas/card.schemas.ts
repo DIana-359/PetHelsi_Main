@@ -26,7 +26,15 @@ export const cardSchema = z.object({
     .min(1, { message: "Заповніть поле" })
     .superRefine((value, ctx) => {
       const normalized = normalizeIban(value);
-      if (!normalized || ibanRegex.test(normalized)) return;
+
+      // normalizeIban strips whitespace, so a field holding only spaces passes
+      // min(1) and arrives here empty. Without this it submitted an empty IBAN.
+      if (!normalized) {
+        ctx.addIssue({ code: "custom", message: "Заповніть поле" });
+        return;
+      }
+
+      if (ibanRegex.test(normalized)) return;
 
       if (/^\d+$/.test(normalized)) {
         ctx.addIssue({

@@ -16,5 +16,9 @@ export async function updateCard(
     throw new Error(await extractErrorMessage(res, "Failed to update card"));
   }
 
+  // forwardJson passes a 204 through with no body, so parsing it unguarded
+  // would turn a successful write into a failure.
+  if (res.status === 204) return card as ICard;
+
   return (await res.json()) as ICard;
 }

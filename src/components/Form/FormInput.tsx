@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Input, Tooltip } from "@heroui/react";
 import { Control, FieldValues, Path, useController } from "react-hook-form";
 import Icon from "@/components/Icon";
@@ -35,21 +36,31 @@ export function FormInput<T extends FieldValues>({
   hint,
 }: FormInputProps<T>) {
   const { field, fieldState } = useController({ control, name });
+  const [isHintOpen, setIsHintOpen] = useState(false);
 
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={name} className={`${formLabelClass} flex items-center gap-[4px]`}>
-          {label}
+        <div className={`${formLabelClass} flex items-center gap-[4px]`}>
+          <label htmlFor={name}>{label}</label>
+          {/* The trigger sits outside the label and is a real button: inside the
+              label a tap focused the input instead, and on touch there is no
+              hover, so the hint was unreachable on phones and by keyboard. */}
           {hint && (
             <Tooltip
               content={hint}
               placement="right"
+              isOpen={isHintOpen}
+              onOpenChange={setIsHintOpen}
               classNames={{
                 content:
                   "max-w-[160px] rounded-[8px] bg-white p-[12px] text-[12px] font-[400] leading-[1.4] text-gray-900 shadow-md",
               }}>
-              <span className="flex cursor-help items-center">
+              <button
+                type="button"
+                aria-label={hint}
+                onClick={() => setIsHintOpen((open) => !open)}
+                className="flex items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-700">
                 <Icon
                   sprite="/sprites/sprite-sistem.svg"
                   id="icon-question_duotone_line"
@@ -57,10 +68,10 @@ export function FormInput<T extends FieldValues>({
                   height="16px"
                   className="text-gray-500"
                 />
-              </span>
+              </button>
             </Tooltip>
           )}
-        </label>
+        </div>
       )}
       <Input
         id={name}
