@@ -1,10 +1,10 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { authCookieOptions } from "@/lib/cookieOptions";
+import { getServerToken } from "@/lib/getServerToken";
 
 export async function PUT(req: NextRequest) {
   try {
-    const token = (await cookies()).get("auth-token");
+    const token = await getServerToken();
 
     if (!token) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -19,7 +19,7 @@ export async function PUT(req: NextRequest) {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          Authorization: `Bearer ${token.value}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(body),
       }

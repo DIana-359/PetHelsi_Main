@@ -3,6 +3,7 @@ import { IHistoryItem, StatusType } from "@/types/historyTypes";
 import Image from "next/image";
 import HistoryDetailsConsultation from "./HistoryDetailsConsultation";
 import HistoryInfoMobile from "@/components/History/HistoryInfoMobile";
+import { resolveFileUrl } from "@/utils/resolveFileUrl";
 interface IHistoryCardProps {
   historyList: IHistoryItem[];
 }
@@ -35,6 +36,8 @@ export default function HistoryCard({ historyList }: IHistoryCardProps) {
             ? item.complaint.slice(0, 60) + "..."
             : item.complaint || "";
 
+        const avatarSrc = resolveFileUrl(item.patientAvatar);
+
         return (
           <Link
             key={item.appointmentSlotId}
@@ -49,15 +52,15 @@ export default function HistoryCard({ historyList }: IHistoryCardProps) {
              rounded-[6px] cursor-pointer">
               <li className="flex items-center text-[14px] leading-[1.3] font-[400] text-gray-900">
                 <div className="relative flex items-center gap-[16px] mb-[16px] 2xl:mb-0">
-                  {item.patientAvatar &&
-                  item.patientAvatar.startsWith("http") ? (
+                  {avatarSrc ? (
                     <Image
                       className="block rounded-full object-cover"
-                      src={item.patientAvatar}
+                      src={avatarSrc}
                       width={48}
                       height={48}
                       alt="pet"
                       priority
+                      unoptimized
                     />
                   ) : (
                     <div className="w-[48px] h-[48px] p-[15px] bg-gray-300 flex items-center justify-center rounded-full text-[24px] leading-[1.5] font-[500] text-background">

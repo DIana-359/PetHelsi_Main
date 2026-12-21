@@ -1,6 +1,7 @@
 import Image from "next/image";
 import DownloadPDFButton from "@/components/History/DownloadPDFButton";
 import { IHistoryItem } from "@/types/historyTypes";
+import { resolveFileUrl } from "@/utils/resolveFileUrl";
 
 interface Props {
   historyItem: IHistoryItem;
@@ -17,6 +18,8 @@ export default function HistoryConsultationHeader({ historyItem }: Props) {
   const getTranslatedStatus = (status?: string): string => {
     return statusTranslations[status || ""] ?? "Не вказано";
   };
+
+  const avatarSrc = resolveFileUrl(historyItem.patientAvatar);
 
   const infoList = [
     { label: "Пацієнт", value: historyItem?.patientName ?? "Не вказано" },
@@ -57,15 +60,15 @@ export default function HistoryConsultationHeader({ historyItem }: Props) {
       </div>
 
       <div className="flex flex-col items-start lg:flex-row lg:items-center gap-[24px] 2xl:gap-[40px] pb-[24px] border-b-[1px] border-primary-200 mb-[24px]">
-        {historyItem.patientAvatar &&
-        historyItem.patientAvatar.startsWith("http") ? (
+        {avatarSrc ? (
           <Image
             className="rounded-full object-cover"
-            src={historyItem?.patientAvatar}
+            src={avatarSrc}
             width={104}
             height={104}
             alt="photo"
             priority
+            unoptimized
           />
         ) : (
           <div className="flex-shrink-0 w-[104px] h-[104px] box-border bg-gray-300 flex items-center justify-center rounded-full text-background">

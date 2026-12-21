@@ -11,7 +11,9 @@ import AvatarUser from "@/components/ProfileOwner/AvatarUser";
 import { Pulse } from "@/components/Pulse";
 import { useModalStore } from "@/stores/useModalStore";
 import { useUpdateProfile } from "@/hooks/owners/useUpdateProfile";
+import { useUpdateOwnerAvatar } from "@/hooks/owners/useUpdateOwnerAvatar";
 import { useProfile } from "@/hooks/owners/useProfile";
+import { resolveFileUrl } from "@/utils/resolveFileUrl";
 import {
   profileSchema,
   ProfileFormValues,
@@ -27,8 +29,13 @@ export default function ProfileEditForm() {
   const router = useRouter();
   const { data } = useProfile();
   const { mutateAsync, isPending } = useUpdateProfile();
+  const { mutateAsync: uploadAvatar, isPending: isUploadingAvatar } =
+    useUpdateOwnerAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const objectUrlRef = useRef<string | null>(null);
+  const hasPickedAvatarRef = useRef(false);
   const [image, setImage] = useState<string | null>(data?.avatar || "");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const openModal = useModalStore((s) => s.open);
   const closeModal = useModalStore((s) => s.close);
 
@@ -55,14 +62,30 @@ export default function ProfileEditForm() {
         birthday: data.birthday ?? "",
         city: data.city ?? "",
       });
-      setImage(data.avatar ?? "");
+      // Saving the profile refreshes `data` and re-runs this effect. Without
+      // the guard it replaced a freshly picked photo with the old server
+      // avatar while the upload was still in flight.
+      if (!hasPickedAvatarRef.current) setImage(data.avatar ?? "");
     }
   }, [data, reset]);
+
+  useEffect(
+    () => () => {
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    },
+    [],
+  );
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    setImage(URL.createObjectURL(file));
+
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    objectUrlRef.current = URL.createObjectURL(file);
+
+    hasPickedAvatarRef.current = true;
+    setAvatarFile(file);
+    setImage(objectUrlRef.current);
   };
 
   function handlecloseModal() {
@@ -86,6 +109,30 @@ export default function ProfileEditForm() {
 
     try {
       await mutateAsync(payload);
+
+      if (avatarFile) {
+        try {
+          await uploadAvatar(avatarFile);
+          hasPickedAvatarRef.current = false;
+          setAvatarFile(null);
+        } catch {
+          openModal(
+            <>
+              <p className="text-[14px] md:text-[16px] font-[400] leading-[1.4] text-gray-900 mb-1">
+                Дані збережено, але фото оновити не вдалося. Спробуйте ще раз.
+              </p>
+              <Button
+                color="primary"
+                type="button"
+                className="w-full md:w-[280px] text-[14px] md:text-[16px] font-[400] leading-[1.4] text-white"
+                onPress={closeModal}>
+                Закрити
+              </Button>
+            </>,
+          );
+          return;
+        }
+      }
 
       openModal(
         <>
@@ -125,6 +172,8 @@ export default function ProfileEditForm() {
 
   if (!data) return <Pulse />;
 
+  const previewSrc = resolveFileUrl(image);
+
   return (
     <div className="mb-[24px]">
       <GoBack />
@@ -143,9 +192,9 @@ export default function ProfileEditForm() {
             onChange={handleFileUpload}
             className="hidden"
           />
-          {image ? (
+          {previewSrc ? (
             <Image
-              src={image}
+              src={previewSrc}
               alt="photo user"
               width={128}
               height={128}
@@ -241,7 +290,7 @@ export default function ProfileEditForm() {
           <div className="flex items-center gap-[16px] mt-[16px]">
             <Button
               type="submit"
-              isDisabled={isPending}
+              isDisabled={isPending || isUploadingAvatar}
               className="w-full text-background bg-primary-700">
               Зберегти зміни
             </Button>
