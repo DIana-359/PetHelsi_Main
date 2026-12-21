@@ -17,8 +17,9 @@ export async function updateCard(
   }
 
   // forwardJson passes a 204 through with no body, so parsing it unguarded
-  // would turn a successful write into a failure.
-  if (res.status === 204) return card as ICard;
+  // would turn a successful write into a failure. The id is known from the
+  // argument, so the record can be rebuilt without inventing anything.
+  if (res.status === 204) return { ...card, id: Number(id) };
 
   return (await res.json()) as ICard;
 }
